@@ -576,7 +576,7 @@ export class DocspecTransformer {
 
 		let typedocType = this.pythonTypeResolver.registerType(docspecMember.datatype);
 
-		if (docspecMember.decorations?.some((d) => ['property', 'dualproperty'].includes(d.name))) {
+		if (docspecMember.decorations?.some((d) => ['property', 'cached_property', 'dualproperty'].includes(d.name))) {
 			typedocKind = TYPEDOC_KINDS.data;
 			typedocType = this.pythonTypeResolver.registerType(
 				docspecMember.return_type ?? docspecMember.datatype,
