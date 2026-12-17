@@ -9,6 +9,7 @@ workflows:
     '.github/workflows/publish-to-npm.yaml':
         - 'actions/checkout@v5.1.0'
         - 'actions/setup-node@v6.5.0'
+        - 'apify/actions@v1.17.0'
         - 'endbug/add-and-commit@v9.1.4'
 dependencies:
     'actions/checkout@v3.7.0':
@@ -31,6 +32,11 @@ dependencies:
         commit: 'sha1-249970729cb0ef3589644e2896645e5dc5ba9c38'
         owner_id: 44036562
         repo_id: 189476904
+    'apify/actions@v1.17.0':
+        ref: 'v1.17.0'
+        commit: 'sha1-0059be7a60b9e5ca3d2745e7cb21edfc030d7f3b'
+        owner_id: 24586296
+        repo_id: 1238646352
     'endbug/add-and-commit@v9.1.4':
         ref: 'v9.1.4'
         commit: 'sha1-a94899bca583c204427a224a7af87c02f9b325d5'

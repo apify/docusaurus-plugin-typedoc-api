@@ -1,0 +1,15 @@
+# Which workflows may get GitHub App tokens for this repository through apify/actions/get-github-app-token.
+# Read from the default branch by https://github.com/apify/github-app-oidc-server, see its README for the format.
+version: 1
+apps:
+  apify-open-source-release-bot:
+    # Release: pushes the version bump commit to master.
+    - workflow: .github/workflows/publish-to-npm.yaml
+      refs:
+        - refs/heads/master
+      environments:
+        - npm
+      events:
+        - workflow_dispatch
+      permissions:
+        contents: write
