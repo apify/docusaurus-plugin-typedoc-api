@@ -15,7 +15,7 @@ import type {
 	TSDDeclarationReflectionMap,
 } from '../types';
 import { injectGitRevision } from '../utils/links';
-import { injectReexports } from '../utils/reexports';
+import { injectReexports, loadReexports } from '../utils/reexports';
 import { processPythonDocs } from './python';
 import { migrateToVersion0230 } from './structure/0.23';
 import { getKindSlug, getPackageSlug, joinUrl } from './url';
@@ -91,6 +91,7 @@ export async function generateJson(
 			outPath: outFile,
 			pythonModulePath: options.pythonOptions.pythonModulePath,
 			gitRevision: options.gitRefName,
+			reexports: await loadReexports(options.reexports),
 		});
 	} else {
 
@@ -139,10 +140,10 @@ export async function generateJson(
 
 			global.typedocBuild.count += 1;
 		}
-	}
 
-	if (options.reexports && options.reexports.length > 0) {
-		await injectReexports(outFile, options.reexports);
+		if (options.reexports && options.reexports.length > 0) {
+			await injectReexports(outFile, options.reexports);
+		}
 	}
 
 	const gitRefName = getCurrentGitRef();
