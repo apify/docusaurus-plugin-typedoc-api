@@ -85,13 +85,14 @@ export function projectUsesDocsGroupDecorator(object: { name: string }): boolean
  *
  * A member should be hidden if:
  * - It has a `ignore_docs` decoration.
+ * - It is a property setter or deleter (the property itself is documented by its getter).
  *
  * @param member The member to check.
  */
 export function isHidden(member: DocspecObject): boolean {
 	return (
 		!(member.type in TYPEDOC_KINDS) ||
-		member.decorations?.some((d) => d.name === 'ignore_docs') ||
+		member.decorations?.some((d) => d.name === 'ignore_docs' || ['.setter', '.deleter'].includes(d.args)) ||
 		member.name === 'ignore_docs'
 	);
 }
