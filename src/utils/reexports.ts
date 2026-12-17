@@ -5,7 +5,7 @@ import { load } from "cheerio";
 import fs from "fs";
 import { TypedocJSONFile } from "../types";
 
-interface ExternalApiItem {
+export interface ExternalApiItem {
     item: TypedocJSONFile;
     groups: string[];
 }
@@ -64,32 +64,37 @@ function incrementIds(obj: any, increment: number): number {
     return max;
 }
 
+export async function loadReexports(reexports: { url: string, group?: string }[]): Promise<ExternalApiItem[]> {
+    const externalApiItems = await Promise.all(reexports.map(async ({ url, group }) => {
+        const externalItem = await loadExternalApiItem(url);
+
+        if (!externalItem) return null;
+
+        let { item, groups } = externalItem;
+
+        if (group) {
+            groups = [group];
+        } else if (groups.length === 0) {
+            groups = ['Reexports'];
+        }
+
+        return { item, groups };
+    }));
+
+    return externalApiItems.filter(Boolean);
+}
+
 export async function injectReexports(typedocJsonFilePath: string, reexports: { url: string, group?: string }[]): Promise<void> {
     const typedocJson = JSON.parse(fs.readFileSync(typedocJsonFilePath, 'utf8')) as TypedocJSONFile;
 
     let baseId = getMaxId(typedocJson);
 
-    const externalApiItems = await Promise.all(reexports.map(async ({url, group}) => ({
-        externalItem: await loadExternalApiItem(url),
-        customGroup: group,
-    })));
-
-    for (const { externalItem, customGroup } of externalApiItems) {
-        if (!externalItem) continue;
-
-        let { item, groups } = externalItem;
-
+    for (const { item, groups } of await loadReexports(reexports)) {
         // Make sure the new item doesn't have any conflicting IDs
         baseId = incrementIds(item, baseId);
 
         // Add the new item to the root children
         typedocJson.children.push(item);
-
-        if (customGroup) {
-            groups = [customGroup];
-        } else if (groups.length === 0) {
-            groups = ['Reexports'];
-        }
 
         for (const groupName of groups) {
             // Assign the new item into the specified groups

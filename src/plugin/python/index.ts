@@ -1,6 +1,7 @@
 import childProcess from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { ExternalApiItem } from '../../utils/reexports';
 import { DocspecTransformer } from './transformation';
 import type { DocspecObject } from './types';
 
@@ -15,11 +16,13 @@ export function processPythonDocs({
 	moduleShortcutsPath,
 	outPath,
 	gitRevision,
+	reexports,
 }: {
 	pythonModulePath: string;
 	moduleShortcutsPath: string;
 	outPath: string;
 	gitRevision: string;
+	reexports: ExternalApiItem[];
 }) {
 	const pydocMarkdownDumpPath = path.join(__dirname, './pydoc-markdown-dump.json');
 
@@ -54,7 +57,7 @@ export function processPythonDocs({
 		moduleShortcuts,
 	});
 
-	const typedocApiReference = docspecTransformer.transform(pydocMarkdownDump);
+	const typedocApiReference = docspecTransformer.transform(pydocMarkdownDump, reexports);
 
 	fs.writeFileSync(outPath, JSON.stringify(typedocApiReference, null, 4));
 }

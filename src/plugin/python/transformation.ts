@@ -1,4 +1,5 @@
 /* eslint-disable max-classes-per-file */
+import type { ExternalApiItem } from '../../utils/reexports';
 import { REPO_ROOT_PLACEHOLDER, TYPEDOC_KINDS } from './consts';
 import { InheritanceGraph } from './inheritance';
 import { PythonTypeResolver } from './type-parsing';
@@ -126,7 +127,7 @@ export class DocspecTransformer {
 		this.gitRevision = gitRevision;
 	}
 
-	transform(docspecModules: DocspecObject[]): TypeDocObject {
+	transform(docspecModules: DocspecObject[], reexports: ExternalApiItem[] = []): TypeDocObject {
 		// Root object of the Typedoc structure, accumulator for the recursive walk
 		const typedocApiReference: TypeDocObject = {
 			children: [],
@@ -163,6 +164,10 @@ export class DocspecTransformer {
 			});
 		}
 
+		for (const reexport of reexports) {
+			this.addReexport(typedocApiReference, reexport);
+		}
+
 		this.inheritanceGraph.resolveInheritance();
 		this.pythonTypeResolver.resolveTypes();
 
@@ -171,6 +176,52 @@ export class DocspecTransformer {
 		this.unpackKwargs();
 
 		return typedocApiReference;
+	}
+
+	/**
+	 * Adds an item reexported from another documentation instance to the project root and registers it
+	 * in the inheritance graph, so the local classes inherit its members.
+	 */
+	private addReexport(root: TypeDocObject, { item, groups }: ExternalApiItem) {
+		const reexportedItem = item as unknown as TypeDocObject;
+		const newIds = new Map<OID, OID>();
+
+		const getNewId = (oldId: OID) => {
+			if (!newIds.has(oldId)) {
+				newIds.set(oldId, this.symbolIdTracker.getNewId());
+			}
+
+			return newIds.get(oldId);
+		};
+
+		// The external IDs can collide with the local ones
+		const replaceIds = (obj: Record<string, unknown>) => {
+			for (const [key, value] of Object.entries(obj)) {
+				if (key === 'id' && Number.isInteger(value)) {
+					obj.id = getNewId(value as OID);
+				} else if (key === 'children' && Array.isArray(value) && value.every((c) => Number.isInteger(c))) {
+					obj.children = (value as OID[]).map((c) => getNewId(c));
+				} else if (value && typeof value === 'object') {
+					replaceIds(value as Record<string, unknown>);
+				}
+			}
+		};
+
+		replaceIds(reexportedItem);
+
+		root.children?.push(reexportedItem);
+
+		for (const groupName of groups) {
+			const group = root.groups?.find((g) => g.title === groupName);
+
+			if (group) {
+				group.children.push(reexportedItem.id);
+			} else {
+				root.groups?.push({ children: [reexportedItem.id], title: groupName });
+			}
+		}
+
+		this.inheritanceGraph.registerNode(reexportedItem);
 	}
 
 	private getContext() {
