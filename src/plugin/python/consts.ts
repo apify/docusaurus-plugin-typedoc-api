@@ -43,8 +43,11 @@ export const GROUP_ORDER = [
 	'Errors',
 	'Functions',
 	'Constructors',
-	'Methods',
+	'Special methods',
 	'Properties',
+	'Class methods',
+	'Static methods',
+	'Methods',
 	'Constants',
 	'Enumeration Members',
 ];

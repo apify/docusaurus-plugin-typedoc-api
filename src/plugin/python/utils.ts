@@ -41,6 +41,11 @@ export function getGroupName(object: TypeDocObject): {
 		'Main Clients': (x) => ['ApifyClient', 'ApifyClientAsync'].includes(x.name),
 		'Async Resource Clients': (x) => x.name.toLowerCase().includes('async'),
 		'Resource Clients': (x) => x.kindString === 'Class' && x.name.toLowerCase().includes('client'),
+		'Special methods': (x) => x.kindString === 'Method' && /^__\w+__$/.test(x.name),
+		'Class methods': (x) =>
+			x.kindString === 'Method' && Boolean(x.decorations?.some((d) => d.name === 'classmethod')),
+		'Static methods': (x) =>
+			x.kindString === 'Method' && Boolean(x.decorations?.some((d) => d.name === 'staticmethod')),
 		Methods: (x) => x.kindString === 'Method',
 		Constructors: (x) => x.kindString === 'Constructor',
 		Properties: (x) => x.kindString === 'Property',
